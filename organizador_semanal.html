@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Organizador Semanal Responsive (Día por Día)</title>
+<style>
+    :root {
+        --main-blue: #007bff;
+        --light-gray: #f3f3f3;
+    }
+
+    body {
+        font-family: "Segoe UI", Arial, sans-serif;
+        background: #f0f2f5;
+        margin: 0;
+        padding: 0;
+        font-size: 13px;
+    }
+
+    header {
+        background: var(--main-blue);
+        color: white;
+        text-align: center;
+        padding: 10px;
+    }
+
+    .controls {
+        text-align: center;
+        margin: 10px;
+        flex-wrap: wrap;
+    }
+
+    select, button, input[type="color"] {
+        margin: 5px;
+        padding: 6px 10px;
+        font-size: 0.9em;
+        border-radius: 5px;
+        border: 1px solid #ccc;
+    }
+
+    button {
+        background-color: var(--main-blue);
+        color: white;
+        border: none;
+        cursor: pointer;
+        transition: 0.3s;
+    }
+
+    button:hover {
+        background-color: #0056b3;
+    }
+
+    /* Estilos de tabla en PC */
+    .calendar-container {
+        overflow-x: auto;
+        margin: 10px 15px 30px;
+    }
+
+    table {
+        border-collapse: collapse;
+        width: 100%;
+        background: white;
+        box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+        font-size: 12.5px;
+        table-layout: fixed;
+    }
+
+    th, td {
+        border: 1px solid #ddd;
+        text-align: center;
+        padding: 4px;
+        min-width: 85px;
+        height: 38px;
+        cursor: pointer;
+        position: relative;
+        word-wrap: break-word;
+    }
+
+    th {
+        background-color: var(--main-blue);
+        color: white;
+        position: sticky;
+        top: 0;
+        z-index: 2;
+    }
+
+    .hour-col {
+        background-color: var(--light-gray);
+        font-weight: bold;
+        cursor: default;
+        width: 55px;
+    }
+
+    textarea {
+        width: 100%;
+        height: 100%;
+        border: none;
+        resize: none;
+        font-family: inherit;
+        font-size: inherit;
+        background: transparent;
+        text-align: center;
+        color: #000;
+    }
+
+    textarea:focus {
+        outline: none;
+        background: rgba(255, 255, 255, 0.6);
+    }
+
+    /* ======= MODO RESPONSIVE: Vista día por día ======= */
+    @media (max-width: 768px) {
+        table { display: none; } /* ocultamos la tabla */
+
+        .day-view {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin: 10px;
+        }
+
+        .day-block {
+            background: white;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.15);
+            border-radius: 6px;
+            overflow: hidden;
+        }
+
+        .day-header {
+            background: var(--main-blue);
+            color: white;
+            padding: 8px;
+            text-align: center;
+            font-weight: bold;
+        }
+
+        .hour-row {
+            display: flex;
+            align-items: stretch;
+            border-top: 1px solid #ddd;
+        }
+
+        .hour-label {
+            background: var(--light-gray);
+            width: 60px;
+            text-align: center;
+            font-weight: bold;
+            padding: 6px 0;
+            border-right: 1px solid #ddd;
+            flex-shrink: 0;
+        }
+
+        .hour-cell {
+            flex: 1;
+            padding: 3px;
+            position: relative;
+        }
+
+        .hour-cell textarea {
+            width: 100%;
+            min-height: 30px;
+            border: none;
+            resize: none;
+            font-size: 12px;
+            text-align: center;
+            background: transparent;
+        }
+
+        .hour-cell textarea:focus {
+            outline: none;
+            background: rgba(255, 255, 255, 0.6);
+        }
+    }
+</style>
+</head>
+<body>
+<header>
+    <h1>📅 Organizador Semanal Responsive</h1>
+</header>
+
+<div class="controls">
+    <label for="month">Mes:</label>
+    <select id="month">
+        <option value="0">Enero</option><option value="1">Febrero</option><option value="2">Marzo</option>
+        <option value="3">Abril</option><option value="4">Mayo</option><option value="5">Junio</option>
+        <option value="6">Julio</option><option value="7">Agosto</option><option value="8">Septiembre</option>
+        <option value="9">Octubre</option><option value="10">Noviembre</option><option value="11">Diciembre</option>
+    </select>
+
+    <label for="week">Semana:</label>
+    <select id="week">
+        <option value="1">Semana 1</option>
+        <option value="2">Semana 2</option>
+        <option value="3">Semana 3</option>
+        <option value="4">Semana 4</option>
+        <option value="5">Semana 5</option>
+    </select>
+
+    <label>🎨 Color:</label>
+    <input type="color" id="colorPicker" value="#007bff">
+
+    <button onclick="changeWeek()">🔄 Cambiar</button>
+    <button onclick="clearWeek()">🧹 Limpiar</button>
+    <button onclick="saveData()">💾 Guardar</button>
+</div>
+
+<div class="calendar-container">
+    <table id="calendar">
+        <thead>
+            <tr>
+                <th>Hora</th>
+                <th>Lunes</th>
+                <th>Martes</th>
+                <th>Miércoles</th>
+                <th>Jueves</th>
+                <th>Viernes</th>
+                <th>Sábado</th>
+                <th>Domingo</th>
+            </tr>
+        </thead>
+        <tbody id="calendar-body"></tbody>
+    </table>
+
+    <!-- Vista móvil -->
+    <div id="day-view" class="day-view"></div>
+</div>
+
+<script>
+    const calendarBody = document.getElementById('calendar-body');
+    const dayView = document.getElementById('day-view');
+    const monthSelect = document.getElementById('month');
+    const weekSelect = document.getElementById('week');
+    const colorPicker = document.getElementById('colorPicker');
+    const days = ["Lunes","Martes","Miércoles","Jueves","Viernes","Sábado","Domingo"];
+
+    function buildCalendar() {
+        calendarBody.innerHTML = "";
+        dayView.innerHTML = "";
+
+        // --- Versión tabla (desktop) ---
+        for (let hour = 0; hour < 24; hour++) {
+            const row = document.createElement('tr');
+            const hourCell = document.createElement('td');
+            hourCell.textContent = hour.toString().padStart(2, '0') + ":00";
+            hourCell.classList.add("hour-col");
+            row.appendChild(hourCell);
+
+            for (let day = 0; day < 7; day++) {
+                const cell = document.createElement('td');
+                const textArea = document.createElement('textarea');
+                textArea.placeholder = "Actividad";
+                textArea.addEventListener('input', () => saveData(false));
+
+                cell.addEventListener('dblclick', () => {
+                    cell.style.backgroundColor =
+                        (cell.style.backgroundColor === colorPicker.value ? "" : colorPicker.value);
+                    saveData(false);
+                });
+
+                cell.appendChild(textArea);
+                row.appendChild(cell);
+            }
+            calendarBody.appendChild(row);
+        }
+
+        // --- Versión día por día (mobile) ---
+        for (let d = 0; d < 7; d++) {
+            const block = document.createElement('div');
+            block.className = 'day-block';
+
+            const header = document.createElement('div');
+            header.className = 'day-header';
+            header.textContent = days[d];
+            block.appendChild(header);
+
+            for (let h = 0; h < 24; h++) {
+                const hourRow = document.createElement('div');
+                hourRow.className = 'hour-row';
+
+                const label = document.createElement('div');
+                label.className = 'hour-label';
+                label.textContent = h.toString().padStart(2, '0') + ":00";
+
+                const cell = document.createElement('div');
+                cell.className = 'hour-cell';
+                const ta = document.createElement('textarea');
+                ta.placeholder = "Actividad";
+                ta.addEventListener('input', () => saveData(false));
+
+                cell.addEventListener('dblclick', () => {
+                    cell.style.backgroundColor =
+                        (cell.style.backgroundColor === colorPicker.value ? "" : colorPicker.value);
+                    saveData(false);
+                });
+
+                cell.appendChild(ta);
+                hourRow.appendChild(label);
+                hourRow.appendChild(cell);
+                block.appendChild(hourRow);
+            }
+            dayView.appendChild(block);
+        }
+    }
+
+    function getStorageKey() {
+        return `organizador_${monthSelect.value}_${weekSelect.value}`;
+    }
+
+    function clearWeek() {
+        if (confirm("¿Seguro que quieres limpiar esta semana?")) {
+            document.querySelectorAll("textarea").forEach(t => t.value = "");
+            document.querySelectorAll("td, .hour-cell").forEach(td => td.style.backgroundColor = "");
+            localStorage.removeItem(getStorageKey());
+        }
+    }
+
+    function saveData(showAlert = true) {
+        const data = [];
+        for (let h = 0; h < 24; h++) {
+            const rowData = [];
+            for (let d = 0; d < 7; d++) {
+                const tableCell = calendarBody.children[h].children[d+1];
+                rowData.push({
+                    text: tableCell.querySelector('textarea').value,
+                    color: tableCell.style.backgroundColor
+                });
+            }
+            data.push(rowData);
+        }
+        localStorage.setItem(getStorageKey(), JSON.stringify(data));
+        if (showAlert) alert("✅ Datos guardados correctamente.");
+    }
+
+    function loadData() {
+        const data = JSON.parse(localStorage.getItem(getStorageKey()));
+        if (!data) return;
+        for (let h = 0; h < 24; h++) {
+            for (let d = 0; d < 7; d++) {
+                const tableCell = calendarBody.children[h].children[d+1];
+                const mobileCell = dayView.children[d].querySelectorAll(".hour-cell")[h];
+                const value = data[h]?.[d]?.text || "";
+                const color = data[h]?.[d]?.color || "";
+                tableCell.querySelector('textarea').value = value;
+                tableCell.style.backgroundColor = color;
+                mobileCell.querySelector('textarea').value = value;
+                mobileCell.style.backgroundColor = color;
+            }
+        }
+    }
+
+    function changeWeek() {
+        saveData(false);
+        loadData();
+    }
+
+    buildCalendar();
+    loadData();
+</script>
+</body>
+</html>
