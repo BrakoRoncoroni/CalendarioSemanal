@@ -203,6 +203,7 @@
     <button onclick="changeWeek()">🔄 Cambiar</button>
     <button onclick="clearWeek()">🧹 Limpiar</button>
     <button onclick="saveData()">💾 Guardar</button>
+    <button onclick="consolidarSemana()">📸 Consolidar semana</button>
 </div>
 
 <div class="calendar-container">
@@ -225,6 +226,9 @@
     <!-- Vista móvil -->
     <div id="day-view" class="day-view"></div>
 </div>
+
+<!-- Librería para capturar el calendario como imagen -->
+<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
 
 <script>
     const calendarBody = document.getElementById('calendar-body');
@@ -352,6 +356,17 @@
     function changeWeek() {
         saveData(false);
         loadData();
+    }
+
+    // ======= NUEVA FUNCION: Consolidar semana =======
+    function consolidarSemana() {
+        const calendarElement = document.querySelector('.calendar-container'); // Captura toda la vista
+        html2canvas(calendarElement, {scrollY: -window.scrollY}).then(canvas => {
+            const link = document.createElement('a');
+            link.download = `Semana_${monthSelect.value}_${weekSelect.value}.png`;
+            link.href = canvas.toDataURL();
+            link.click();
+        });
     }
 
     buildCalendar();
